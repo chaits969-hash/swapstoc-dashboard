@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "report_status": "AWAITING_FIRST_ENGINE_PUBLICATION",
+  "report_date": null,
+  "generated_at": null,
+  "market_regime": "UNKNOWN",
+  "market_regime_description": "No weekly summary has been published yet. This page will update after a successful engine run.",
+  "screening": {
+    "universe": null,
+    "liquidity_pass": null,
+    "technical_pass": null,
+    "fundamental_pass": null
+  },
+  "shortlist": [],
+  "publication_policy": {
+    "visibility": "summary",
+    "history": "latest",
+    "include_trade_levels": false,
+    "include_raw_filings": false,
+    "include_private_diagnostics": false
+  }
+}
