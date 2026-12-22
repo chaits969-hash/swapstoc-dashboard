@@ -14,7 +14,7 @@ Open `index.html` in a browser or serve this directory with any static HTTP serv
 
 ## GitHub Pages
 
-In repository Settings → Pages, select **GitHub Actions** as the build and deployment source. The `.github/workflows/pages.yml` workflow deploys this static site on pushes to `main`.
+GitHub Pages is configured to use **GitHub Actions**. The `.github/workflows/pages.yml` workflow deploys this static site on pushes to `main`.
 
 Expected URL: https://chaits969-hash.github.io/swapstoc-dashboard/
 
