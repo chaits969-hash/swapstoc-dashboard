@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "report_status": "PUBLISHED",
   "report_date": "2026-12-24",
-  "generated_at": "2026-12-27T18:44:54.878314+00:00",
+  "generated_at": "2026-12-27T18:55:41.534561+00:00",
   "market_regime": "GREEN",
   "market_regime_description": "Nifty 500 latest close is above its 200-DMA",
   "screening": {
     "universe": 2936,
-    "liquidity_pass": 1126,
+    "liquidity_pass": 1138,
     "technical_pass": 38,
     "fundamental_pass": 6
   },
