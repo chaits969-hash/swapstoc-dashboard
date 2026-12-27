@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Swapstoc methodology: screening rules, ranking score and historical counter-testing approach.">
+<title>Swapstoc | Methodology & Score Guide</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.guide{max-width:900px;margin:0 auto;padding:44px 24px 80px}.guide h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:14px 0}.guide h2{margin:38px 0 12px;font-size:1.45rem}.guide p,.guide li{line-height:1.7;color:var(--muted,#a9a9a9)}.guide table{width:100%;border-collapse:collapse;margin:16px 0}.guide th,.guide td{padding:12px;border-bottom:1px solid rgba(128,128,128,.25);text-align:left;vertical-align:top}.guide th{font-size:.75rem;letter-spacing:.08em}.callout{padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:12px;margin:20px 0}.back{display:inline-block;margin-top:24px}
+</style>
+</head>
+<body><div class="shell"><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SWAPSTOC</span></a><div class="top-meta">METHODOLOGY / SCORE GUIDE</div><a class="source-link" href="index.html">DASHBOARD ↗</a></header>
+<main class="guide">
+<div class="eyebrow">TRANSPARENCY NOTE · VERSION 1</div><h1>Understand the<br><em>screening logic.</em></h1>
+<p>This guide explains the rules currently implemented in the private Swapstoc screening engine and clarifies the difference between a pass/fail screen and the candidate ranking value.</p>
+<div class="callout"><strong>Important correction</strong><p>The Telegram report does not currently calculate a 70/100 or 80/100 confidence score. The current engine calculates a ranking value, which is not a probability of success and is not a percentage score. An older README describes a separate 100-point model; that description is not the current trade-plan ranking formula.</p></div>
+<h2>1. Technical qualification — pass/fail gates</h2>
+<table><thead><tr><th>Condition</th><th>Current rule</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Trend alignment</td><td>50-day SMA &gt; 200-day SMA</td><td>Medium-term trend is above the long-term trend.</td></tr>
+<tr><td>Price strength</td><td>Latest adjusted close &gt; 50-day SMA</td><td>Price is above its medium-term average.</td></tr>
+<tr><td>Weekly RSI</td><td>14-week RSI between 60 and 85 inclusive</td><td>Positive momentum, while excluding very extended readings.</td></tr>
+<tr><td>Weekly volume</td><td>Latest completed week ≥ 1.5 × average of prior 10 completed weeks</td><td>Recent participation is materially above its baseline.</td></tr>
+<tr><td>52-week high proximity</td><td>Adjusted close ≥ 85% of the 252-session high</td><td>Price remains near its yearly high.</td></tr>
+<tr><td>Relative strength</td><td>Stock 63-session return − Nifty 500 63-session return &gt; 0</td><td>Stock outperformed the benchmark over roughly three months.</td></tr>
+</tbody></table>
+<p>All six technical conditions must pass for TechnicalStatus = PASS. Insufficient history or missing benchmark data is not treated as a pass.</p>
+<h2>2. Liquidity and market regime</h2>
+<ul><li>Liquidity gate: average daily traded turnover over 20 sessions must exceed ₹5 crore.</li><li>Market gate: fresh capital is allowed only when the Nifty 500 benchmark is above its 200-day moving average. A blocked or unavailable regime means watch-only/no fresh entries.</li></ul>
+<h2>3. Fundamentals</h2>
+<p>The current production shortlist requires FundamentalStatus = PASS from the Yahoo Finance quarterly fundamentals engine. Its checks include quarterly sales and operating-profit growth, return metrics and leverage. Data availability and reporting freshness matter; missing data is classified separately. The NSE XBRL extraction and reconciliation work remains audit-only and is not currently the screening source of truth.</p>
+<h2>4. Trade-plan levels</h2>
+<table><thead><tr><th>Item</th><th>Current calculation</th></tr></thead><tbody>
+<tr><td>Entry trigger</td><td>Highest adjusted high in the prior 20 sessions, excluding the latest session, plus 0.5%.</td></tr>
+<tr><td>Stop loss</td><td>Lowest adjusted low over the latest 10 sessions minus 0.5%.</td></tr>
+<tr><td>Risk distance</td><td>Only plans with structural risk distance from 1% to 7% are retained.</td></tr>
+<tr><td>Target</td><td>Entry + 2 × (entry − stop), i.e. a 2R target.</td></tr>
+</tbody></table>
+<p>These are mechanical research levels, not guaranteed fills. Prices, liquidity and corporate actions must be rechecked before any manual decision.</p>
+<h2>5. What is the Telegram ranking value?</h2>
+<p>The current trade-plan engine calculates:</p>
+<div class="callout"><strong>Ranking value = (weekly volume multiple × 2) + (3-month relative strength × 100) + acceleration bonus</strong><p>The acceleration bonus is +10 when both quarterly sales and operating-profit growth are marked as accelerating; otherwise it is zero. Missing numeric volume or relative-strength values currently contribute zero.</p></div>
+<p>This value is used only to order candidates. It has no fixed 100-point maximum, is not calibrated as a probability, and should not be read as “80% confidence”. The ranking formula is a heuristic and needs calibration through historical testing. The old 100-point score table in the repository README is legacy documentation and should not be used to interpret current Telegram output.</p>
+<h2>6. Historical counter-testing plan</h2>
+<p>For each historical decision date, the engine should use only information available on or before that date, save a frozen candidate list and trade levels, then evaluate subsequent market sessions over the next 2–8 weeks (and report 1-, 2- and 3-month outcomes separately where useful).</p>
+<ul><li>Use point-in-time NSE constituents, including delisted names, to avoid survivorship bias.</li><li>Use point-in-time fundamentals with publication dates; do not use a quarter's results before they were publicly available.</li><li>Use completed daily/weekly bars only and calculate indicators using data available at the decision cut-off.</li><li>Simulate entry only if a later price actually crosses the entry trigger; evaluate stop/target order conservatively when both are touched in one bar.</li><li>Include brokerage, taxes, slippage and gaps in a later realistic simulation; show gross and net results separately.</li><li>Label tests as limited when historical constituent or fundamental snapshots are unavailable. Do not imply that today's Yahoo fundamentals reproduce what was known in 2026.</li></ul>
+<p>Each signal should be tracked as: not triggered, triggered/open, stop hit, target hit, time exit, or data-insufficient. Report hit rates, average R, median R, drawdown, exposure and benchmark comparison—not just winning examples.</p>
+<div class="callout"><strong>Research status</strong><p>The historical counter-testing engine is a planned validation component. This page documents the intended methodology; it does not claim that a historical backtest has already been run or validated.</p></div>
+<a class="back" href="index.html">← Back to Swapstoc dashboard</a>
+</main></div></body></html>
