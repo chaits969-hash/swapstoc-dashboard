@@ -13,7 +13,7 @@
 <main class="guide">
 <div class="eyebrow">TRANSPARENCY NOTE · VERSION 1</div><h1>Understand the<br><em>screening logic.</em></h1>
 <p>This guide explains the rules currently implemented in the private Swapstoc screening engine and clarifies the difference between a pass/fail screen and the candidate ranking value.</p>
-<div class="callout"><strong>Important correction</strong><p>The Telegram report does not currently calculate a 70/100 or 80/100 confidence score. The current engine calculates a ranking value, which is not a probability of success and is not a percentage score. An older README describes a separate 100-point model; that description is not the current trade-plan ranking formula.</p></div>
+<div class="callout"><strong>How to read the new tiers</strong><p>The engine now assigns a transparent 100-point technical score. Scores of 90–100 appear as Strong Candidates; scores of 75–89 appear in the Research Watchlist. Both tiers receive mechanical entry, stop and 2R target levels. The Research Watchlist is for analysis only, not an entry recommendation.</p></div>
 <h2>1. Technical qualification — pass/fail gates</h2>
 <table><thead><tr><th>Condition</th><th>Current rule</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>Trend alignment</td><td>50-day SMA &gt; 200-day SMA</td><td>Medium-term trend is above the long-term trend.</td></tr>
@@ -23,7 +23,7 @@
 <tr><td>52-week high proximity</td><td>Adjusted close ≥ 85% of the 252-session high</td><td>Price remains near its yearly high.</td></tr>
 <tr><td>Relative strength</td><td>Stock 63-session return − Nifty 500 63-session return &gt; 0</td><td>Stock outperformed the benchmark over roughly three months.</td></tr>
 </tbody></table>
-<p>All six technical conditions must pass for TechnicalStatus = PASS. Insufficient history or missing benchmark data is not treated as a pass.</p>
+<p>The five scored conditions contribute 20 + 15 + 25 + 20 + 20 points. Relative strength is a separate mandatory eligibility gate for both Telegram tiers. TechnicalStatus = PASS still means all six conditions pass; a score of 75+ can enter the wider analysis pool even when one or more scored conditions do not pass. Insufficient data never earns points or qualifies as a pass.</p>
 <h2>2. Liquidity and market regime</h2>
 <ul><li>Liquidity gate: average daily traded turnover over 20 sessions must exceed ₹5 crore.</li><li>Market gate: fresh capital is allowed only when the Nifty 500 benchmark is above its 200-day moving average. A blocked or unavailable regime means watch-only/no fresh entries.</li></ul>
 <h2>3. Fundamentals</h2>
@@ -36,10 +36,18 @@
 <tr><td>Target</td><td>Entry + 2 × (entry − stop), i.e. a 2R target.</td></tr>
 </tbody></table>
 <p>These are mechanical research levels, not guaranteed fills. Prices, liquidity and corporate actions must be rechecked before any manual decision.</p>
-<h2>5. What is the Telegram ranking value?</h2>
-<p>The current trade-plan engine calculates:</p>
-<div class="callout"><strong>Ranking value = (weekly volume multiple × 2) + (3-month relative strength × 100) + acceleration bonus</strong><p>The acceleration bonus is +10 when both quarterly sales and operating-profit growth are marked as accelerating; otherwise it is zero. Missing numeric volume or relative-strength values currently contribute zero.</p></div>
-<p>This value is used only to order candidates. It has no fixed 100-point maximum, is not calibrated as a probability, and should not be read as “80% confidence”. The ranking formula is a heuristic and needs calibration through historical testing. The old 100-point score table in the repository README is legacy documentation and should not be used to interpret current Telegram output.</p>
+<h2>5. Score, tiers and ranking</h2>
+<table><thead><tr><th>Scored condition</th><th>Points</th></tr></thead><tbody>
+<tr><td>50-day SMA &gt; 200-day SMA</td><td>20</td></tr>
+<tr><td>Adjusted close &gt; 50-day SMA</td><td>15</td></tr>
+<tr><td>Weekly RSI(14) between 60 and 85</td><td>25</td></tr>
+<tr><td>Latest completed-week volume ≥ 1.5 × prior 10-week average</td><td>20</td></tr>
+<tr><td>Adjusted close ≥ 85% of 52-week high</td><td>20</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>100</strong></td></tr>
+</tbody></table>
+<ul><li><strong>90–100:</strong> Strong Candidates.</li><li><strong>75–89:</strong> Research Watchlist; shown with the same entry, stop, target, risk and signal details, but explicitly marked research-only.</li><li><strong>Below 75:</strong> Not included in either Telegram list.</li></ul>
+<p>Positive three-month relative strength versus the Nifty 500 remains a separate eligibility gate. Both tiers also require FundamentalStatus = PASS and a valid structural trade plan with 1%–7% risk distance. The market regime controls entry permission: when blocked or unavailable, both lists are watch-only.</p>
+<p>A secondary ranking heuristic (weekly volume multiple × 2 + three-month relative strength × 100 + 10 when both sales and operating-profit growth accelerate) orders candidates within each tier. It is not a probability or confidence percentage.</p>
 <h2>6. Historical counter-testing plan</h2>
 <p>For each historical decision date, the engine should use only information available on or before that date, save a frozen candidate list and trade levels, then evaluate subsequent market sessions over the next 2–8 weeks (and report 1-, 2- and 3-month outcomes separately where useful).</p>
 <ul><li>Use point-in-time NSE constituents, including delisted names, to avoid survivorship bias.</li><li>Use point-in-time fundamentals with publication dates; do not use a quarter's results before they were publicly available.</li><li>Use completed daily/weekly bars only and calculate indicators using data available at the decision cut-off.</li><li>Simulate entry only if a later price actually crosses the entry trigger; evaluate stop/target order conservatively when both are touched in one bar.</li><li>Include brokerage, taxes, slippage and gaps in a later realistic simulation; show gross and net results separately.</li><li>Label tests as limited when historical constituent or fundamental snapshots are unavailable. Do not imply that today's Yahoo fundamentals reproduce what was known in 2026.</li></ul>
